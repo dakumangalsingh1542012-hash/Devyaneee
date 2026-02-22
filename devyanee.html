@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>For Devyanee 🎻</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#111;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    flex-direction:column;
+    font-family:Georgia, serif;
+    transition:opacity 2s ease;
+}
+
+#startScreen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:#000;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+}
+
+.message{
+    font-size:2.5rem;
+    text-align:center;
+    opacity:0;
+    transition:opacity 2s ease;
+}
+
+.note{
+    position:absolute;
+    font-size:2rem;
+    animation:floatUp linear infinite;
+}
+
+@keyframes floatUp{
+    from{transform:translateY(100vh);}
+    to{transform:translateY(-10vh);}
+}
+
+.petal{
+    position:absolute;
+    width:10px;
+    height:14px;
+    background:pink;
+    border-radius:50%;
+    animation:fall linear infinite;
+}
+
+@keyframes fall{
+    from{transform:translateY(-10vh);}
+    to{transform:translateY(110vh);}
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+    <h1>Click to Begin 🎻</h1>
+</div>
+
+<div class="message" id="mainText"></div>
+
+<audio id="violin" preload="auto">
+    <source src="soulfuljamtracks-strings-violin-background-478146.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    const startScreen = document.getElementById("startScreen");
+    const mainText = document.getElementById("mainText");
+    const violin = document.getElementById("violin");
+
+    const message = "Devyanee, you are the best violin player ever 🎻";
+
+    startScreen.addEventListener("click", function(){
+
+        startScreen.style.display = "none";
+
+        violin.volume = 0;
+        violin.currentTime = 0;
+
+        violin.play().catch(err => console.log(err));
+
+        fadeIn();
+        typeText();
+        effects();
+
+        // stop after 10 seconds
+        setTimeout(() => {
+            fadeOut();
+        }, 10000);
+    });
+
+    function fadeIn(){
+        let vol = 0;
+        const fade = setInterval(() => {
+            if(vol < 1){
+                vol = Math.min(vol + 0.05, 1);
+                violin.volume = vol;
+            } else {
+                clearInterval(fade);
+            }
+        },200);
+    }
+
+    function fadeOut(){
+        let vol = violin.volume;
+        const fade = setInterval(() => {
+            if(vol > 0){
+                vol = Math.max(vol - 0.05, 0);
+                violin.volume = vol;
+            } else {
+                clearInterval(fade);
+                violin.pause();
+                endScene();
+            }
+        },200);
+    }
+
+    function typeText(){
+        mainText.style.opacity = 1;
+        let i = 0;
+        const typing = setInterval(() => {
+            mainText.innerHTML += message[i];
+            i++;
+            if(i >= message.length){
+                clearInterval(typing);
+            }
+        },70);
+    }
+
+    function endScene(){
+        document.body.style.opacity = 0.3;
+        setTimeout(()=>{
+            mainText.innerHTML = "– From Someone Who Believes In You 🎻";
+            document.body.style.opacity = 1;
+        },2000);
+    }
+
+    function effects(){
+        setInterval(()=>{
+            const note = document.createElement("div");
+            note.className = "note";
+            note.innerHTML = "♪";
+            note.style.left = Math.random()*window.innerWidth+"px";
+            note.style.animationDuration = (4+Math.random()*4)+"s";
+            document.body.appendChild(note);
+            setTimeout(()=>note.remove(),8000);
+        },600);
+
+        setInterval(()=>{
+            const petal = document.createElement("div");
+            petal.className = "petal";
+            petal.style.left = Math.random()*window.innerWidth+"px";
+            petal.style.animationDuration = (6+Math.random()*4)+"s";
+            document.body.appendChild(petal);
+            setTimeout(()=>petal.remove(),10000);
+        },400);
+    }
+
+});
+</script>
+
+</body>
+</html>
